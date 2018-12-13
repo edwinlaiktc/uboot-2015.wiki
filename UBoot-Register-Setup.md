@@ -121,6 +121,7 @@ MMDC Initialized (Spec page 3818)<br>
 MMDC1 : 0x021b0000 | MMDC2 : 0x021b4000 <br>
 #### DRAM INFORMATION
 Here is the DRAM I used in this case.
+
 | Manufacturer | Part Number | Clock Freq | MMDC Chanel | Gb per CS | Chip Select | Bank | Row | Col | Data Width |
 | ----------- | ------------ | -------------- | ------------ | ------------- | ------------ | ----------- | ----------- | ----------- | ----------- |
 | None | None | 400MHz | MMDC0 | 4 | 2 | 8 | 14 | 10 | 32 |
@@ -195,4 +196,8 @@ DATA 4 0x021b001c 0x00000000
 
  * Checkout the full file on my [GitHub](https://github.com/edwinlaiktc/uboot-2015/blob/master/board/freescale/mx6_ktc/mx6q_lpddr2.cfg)
 
+<div align="center">
+  <a href="https://github.com/edwinlaiktc">
+    <img src="https://user-images.githubusercontent.com/27261252/49929350-41dd4000-fefd-11e8-99f7-d7067f204b56.png" alt="edwin" />
+  </a>
 ![Edwin](https://user-images.githubusercontent.com/27261252/49929350-41dd4000-fefd-11e8-99f7-d7067f204b56.png)
