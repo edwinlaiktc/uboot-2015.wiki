@@ -196,7 +196,7 @@ DATA 4 0x021b001c 0x00000000
 
  * Checkout the full file on my [GitHub](https://github.com/edwinlaiktc/uboot-2015/blob/master/board/freescale/mx6_ktc/mx6q_lpddr2.cfg)
 
-<div align="center">
+<div align="right">
   <a href="https://github.com/edwinlaiktc">
     <img src="https://user-images.githubusercontent.com/27261252/49929350-41dd4000-fefd-11e8-99f7-d7067f204b56.png" alt="edwin" />
   </a>
