@@ -107,5 +107,92 @@ DATA 4	0x020e05b4 0x00000038	// IOMUXC_SW_PAD_CTL_PAD_DRAM_DQM1
 DATA 4	0x020e0528 0x00000038	// IOMUXC_SW_PAD_CTL_PAD_DRAM_DQM2	
 DATA 4	0x020e0520 0x00000038	// IOMUXC_SW_PAD_CTL_PAD_DRAM_DQM3
 ```
+<br>
+
+### Multi Mode DDR Controller (MMDC)
+Now it's time to go through DRAM! Hooray~! <br>
+No matter you knew it or not, the very first and necessary stuff that CPU have to do is waking DRAM up.<br>
+In order to do that, CPU have to give the correct clock and arguments to let DRAM know what it is. <br>
+And that's what we called DRAM initialized and DRAM calibration.<br>
+I won't mention it very detail here, so... let Spec torture you, and you will figure it out, lol.<br>
+<br>
+Here is some information form iMX6 Documents : <br>
+MMDC Initialized (Spec page 3818)<br>
+MMDC1 : 0x021b0000 | MMDC2 : 0x021b4000 <br>
+#### DRAM INFORMATION
+Here is the DRAM I used in this case.
+| Manufacturer | Part Number | Clock Freq | MMDC Chanel | Gb per CS | Chip Select | Bank | Row | Col | Data Width |
+| ----------- | ------------ | -------------- | ------------ | ------------- | ------------ | ----------- | ----------- | ----------- | ----------- |
+| None | None | 400MHz | MMDC0 | 4 | 2 | 8 | 14 | 10 | 32 |
+
+#### Initialized DRAM
+```c
+DATA 4 0x021b001c 0x00008000    // MMDC0_MDSCR, set the Configuration request bit during MMDC set up
+DATA 4 0x021b085c 0x1b5f0107    // LPDDR2 ZQ params
+DATA 4 0x021b0800 0xa1390000    // DDR_PHY_P0_MPZQHWCTRL, enable one time ZQ calibration
+```
+#### Calibration
+Actually, we have to calibrate correct value before. <br>
+When the iMX6 boot up, it won't calibrate data eye, it will just write the register directly instead.<br>
+![820](https://user-images.githubusercontent.com/27261252/49934247-cda89980-ff08-11e8-95a3-24679222e5cf.JPG)
+```c
+DATA 4 0x021b0890 0x00400000    //ca bus abs delay 
+DATA 4 0x021b0848 0x24282826    //Read calibration 
+DATA 4 0x021b0850 0x383a443e    //Write calibration 
+DATA 4 0x021b083c 0x20000000    //dqs gating dis
+DATA 4 0x021b0840 0x0
+
+// Read Data Bit Delay
+// MMDC PHY Read DQ Byte # Delay Register
+DATA 4 0x021b081c 0x00000000    // DDR_PHY_P0_MPREDQBY0DL3
+DATA 4 0x021b0820 0x44444444    // DDR_PHY_P0_MPREDQBY1DL3
+DATA 4 0x021b0824 0x66666666    // DDR_PHY_P0_MPREDQBY2DL3
+DATA 4 0x021b0828 0x00000000    // DDR_PHY_P0_MPREDQBY3DL3
+// Write Data Bit Delay
+// MMDC PHY Write DQ Byte # Delay Register
+DATA 4 0x021b082c 0xf3333333    //all byte 0 data & dm delayed by 3
+DATA 4 0x021b0830 0xe2222222    //all byte 1 data & dm delayed by 3
+DATA 4 0x021b0834 0xf3333333    //all byte 2 data & dm delayed by 3
+DATA 4 0x021b0838 0xf3333333    //all byte 3 data & dm delayed by 3
+
+DATA 4 0x021b08b8 0x00000800	// Measure Unit Register, force measurement[11]
+```
+#### MMDC Configuration
+Memory controller also decide what timing that DRAM is going to run,<br>
+Such as tRCD, tRAS .etc. <br>
+Make sure your timing are compatible with speed and other parameters.<br>
+```c
+DATA 4 0x021b0004 0x00020036    // MMDC0_MDPDC
+DATA 4 0x021b0008 0x00000000    // MMDC0_MDOTC
+DATA 4 0x021b000c 0x444961a5    // MMDC0_MDCFG0
+DATA 4 0x021b0010 0x00160e83    // MMDC0_MDCFG1
+DATA 4 0x021b0014 0x000000dd    // MMDC0_MDCFG2
+
+DATA 4 0x021b0018 0x00001748    // MMDC0_MDMISC
+DATA 4 0x021b001c 0x00008000    // MMDC0_MDSCR
+DATA 4 0x021b002c 0x149F26D2    // MMDC0_MDRWD;
+DATA 4 0x021b0030 0x00000010    // MMDC0_MDOR
+DATA 4 0x021b0038 0x0021099B    // MMDC0_MDCFG3LP
+DATA 4 0x021b0040 0x00000017    // CS0_END 
+DATA 4 0x021b0400 0x11420000    // MMDC0_MAARCR ADOPT optimized priorities
+DATA 4 0x021b0000 0x83110000    // MMDC0_MDCTL
+
+DATA 4 0x021b001c 0x003f8030    // MRW: BA=0 CS=0 MR_ADDR=63 MR_OP=0
+DATA 4 0x021b001c 0xff0a8030    // MRW: BA=0 CS=0 MR_ADDR=10 MR_OP=ff
+DATA 4 0x021b001c 0xc2018030    // MRW: BA=0 CS=0 MR_ADDR=1  MR_OP=c2
+DATA 4 0x021b001c 0x05028030    // MRW: BA=0 CS=0 MR_ADDR=2  MR_OP=6. tcl=8, tcwl=4
+DATA 4 0x021b001c 0x02038030    // MRW: BA=0 CS=0 MR_ADDR=3  MR_OP=2.drive=240/6
+```
+Finally, set the default clock gate to save power.<br>
+```c
+DATA 4 0x021b0800 0xa1390003    // DDR_PHY_P0_MPZQHWCTRL, enable automatic ZQ calibration
+DATA 4 0x021b0020 0x00001800    // MMDC0_MDREF
+DATA 4 0x021b0818 0x0           // DDR_PHY_P0_MPODTCTRL
+DATA 4 0x021b0004 0x00025576
+DATA 4 0x021b0404 0x00011006
+DATA 4 0x021b001c 0x00000000
+```
+
+ * Checkout the full file on my [GitHub](https://github.com/edwinlaiktc/uboot-2015/blob/master/board/freescale/mx6_ktc/mx6q_lpddr2.cfg)
 
 ![Edwin](https://user-images.githubusercontent.com/27261252/49929350-41dd4000-fefd-11e8-99f7-d7067f204b56.png)
