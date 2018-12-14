@@ -60,9 +60,3 @@ ext4load mmc 1:1 0x12000000 zImage
 ```
 This command will load kernel to the specific address in the flash device we used.<br>
 Whenever, Uboot run __boot__, it will fetch the kernel at the address, and start kernel.<br>
-
-<div align="right">
-  <a href="https://github.com/edwinlaiktc">
-    <img src="https://user-images.githubusercontent.com/27261252/49929350-41dd4000-fefd-11e8-99f7-d7067f204b56.png" alt="edwin" />
-  </a>
-</div>
